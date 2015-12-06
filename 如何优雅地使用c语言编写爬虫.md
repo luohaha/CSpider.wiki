@@ -69,7 +69,7 @@ int main() {
 ```
 
 ##例子讲解
-`cspider_t *spider = init_cspider();`获取初始的cspider。`cs_setopt_xxx`这类函数可以用来进行初始化设置。其中要注意的是`cs_setopt_process(spider, p);`与`cs_setopt_save(spider, s);`，它们分别设置了解析函数p和数据持久化函数s，这两个函数需要用户自己实现。在解析函数中，用户要定义解析的规则，并对解析得到的字符串可以调用`saveString`进行持久化，或者是调用`addUrl`将url加入到任务队列中。在`saveString`中传入的字符串会在用户自定义的数据持久函数中得到处理。此时，用户可以选择输出到文件或数据库等。  
+`cspider_t *spider = init_cspider();`获取初始的cspider。`cs_setopt_xxx`这类函数可以用来进行初始化设置。其中要注意的是`cs_setopt_process(spiderp);`与`cs_setopt_save(spider, s);`，它们分别设置了解析函数p和数据持久化函数s，这两个函数需要用户自己实现。在解析函数中，用户要定义解析的规则，并对解析得到的字符串可以调用`saveString`进行持久化，或者是调用`addUrl`将url加入到任务队列中。在`saveString`中传入的字符串会在用户自定义的数据持久函数中得到处理。此时，用户可以选择输出到文件或数据库等。  
 最后调用`cs_run(spider)`即可启动爬虫。  
 具体的API参数可在[这里](https://github.com/luohaha/CSpider)查看
 
