@@ -22,11 +22,11 @@
 /*
     自定义的解析函数，d为获取到的html页面字符串
 */
-void p(cspider_t *cspider, char *d) {
+void p(cspider_t *cspider, char *d, void *user_data) {
 
   char *get[100];
   //xpath解析html
-  int size = xpath(d, "//body/div[@class='wrap']/div[@class='sort-column area']/div[@class='column-bd cfix']/ul[@class='st-list cfix']/li/strong/a", get, 100);
+  int size = xpath(d, "//body/div[@class='wrap']/div[@class='sort-column area']/div[@class='column-bd cfix']/ul[@class='st-list cfix']/li/strong/a", get， 100);
 
   int i;
   for (i = 0; i < size; i++) {
@@ -38,9 +38,10 @@ void p(cspider_t *cspider, char *d) {
 /*
     数据持久化函数，对上面解析函数中调用的saveString()函数传入的数据，进行进一步的保存
 */
-void s(void *str) {
+void s(void *str, void *user_data) {
   char *get = (char *)str;
-  printf("%s\n", get);
+  FILE *file = (FILE*)user_data;
+  fprintf(file, "%s\n", get);
   return;
 }
 
@@ -56,8 +57,9 @@ int main() {
   cs_setopt_useragent(spider, agent);
   //cs_setopt_cookie(spider, cookie);
   //传入解析函数和数据持久化函数的指针
-  cs_setopt_process(spider, p);
-  cs_setopt_save(spider, s);
+  cs_setopt_process(spider, p, NULL);
+  //s函数的user_data指针指向stdout
+  cs_setopt_save(spider, s, stdout);
   //设置线程数量
   cs_setopt_threadnum(spider, DOWNLOAD, 2);
   cs_setopt_threadnum(spider, SAVE, 2);
@@ -69,7 +71,7 @@ int main() {
 ```
 
 ##例子讲解
-`cspider_t *spider = init_cspider();`获取初始的cspider。`cs_setopt_xxx`这类函数可以用来进行初始化设置。其中要注意的是:  `cs_setopt_process(spider,p);`与`cs_setopt_save(spider,s);`，它们分别设置了解析函数p和数据持久化函数s，这两个函数需要用户自己实现。在解析函数中，用户要定义解析的规则，并对解析得到的字符串可以调用`saveString`进行持久化，或者是调用`addUrl`将url加入到任务队列中。在`saveString`中传入的字符串会在用户自定义的数据持久函数中得到处理。此时，用户可以选择输出到文件或数据库等。  
+`cspider_t *spider = init_cspider();`获取初始的cspider。`cs_setopt_xxx`这类函数可以用来进行初始化设置。其中要注意的是:  `cs_setopt_process(spider,p,NULL);`与`cs_setopt_save(spider,s,stdout);`，它们分别设置了解析函数p和数据持久化函数s，这两个函数需要用户自己实现，还有用户自定义的指向上下文信息user_data的指针。在解析函数中，用户要定义解析的规则，并对解析得到的字符串可以调用`saveString`进行持久化，或者是调用`addUrl`将url加入到任务队列中。在`saveString`中传入的字符串会在用户自定义的数据持久函数中得到处理。此时，用户可以选择输出到文件或数据库等。  
 最后调用`cs_run(spider)`即可启动爬虫。  
 具体的API参数可在[这里](https://github.com/luohaha/CSpider)查看
 
