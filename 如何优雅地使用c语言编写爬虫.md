@@ -25,9 +25,8 @@ void p(cspider_t *cspider, char *d, char *url, void *user_data) {
   int size = xpath(d, "//div[@id='listofficial']/div[@class='yk-row yk-v-80']/div[@class='yk-col3']/div[@class='p p-small']/div[@class='p-meta pa']/div[@class='p-meta-title']/a/@title", get, 100);
 
   int i;
-  for (i = 0; i < size; i++) {
-    saveString(cspider, get[i]);
-  }
+  saveStrings(cspider, (void**)get, size, LOCK);
+  freeStrings(get, size);
 
 }
 
@@ -57,7 +56,7 @@ int main() {
 ```
 
 ##例子讲解
-`cspider_t *spider = init_cspider();`获取初始的cspider。`cs_setopt_xxx`这类函数可以用来进行初始化设置。其中要注意的是:  `cs_setopt_process(spider,p,url,NULL);`与`cs_setopt_save(spider,s,stdout);`，它们分别设置了解析函数p和数据持久化函数s，这两个函数需要用户自己实现，还有用户自定义的指向上下文信息user_data的指针。在解析函数中，用户要定义解析的规则，并对解析得到的字符串可以调用`saveString`进行持久化，或者是调用`addUrl`将url加入到任务队列中。在`saveString`中传入的字符串会在用户自定义的数据持久函数中得到处理。此时，用户可以选择输出到文件或数据库等。  
+`cspider_t *spider = init_cspider();`获取初始的cspider。`cs_setopt_xxx`这类函数可以用来进行初始化设置。其中要注意的是:  `cs_setopt_process(spider,p,url,NULL);`与`cs_setopt_save(spider,s,stdout);`，它们分别设置了解析函数p和数据持久化函数s，这两个函数需要用户自己实现，还有用户自定义的指向上下文信息user_data的指针。在解析函数中，用户要定义解析的规则，并对解析得到的字符串数组可以调用`saveStrings`进行持久化，或者是调用`addUrl`将url加入到任务队列中。在`saveStrings`中传入的字符串会在用户自定义的数据持久函数中得到处理。此时，用户可以选择输出到文件或数据库等。  
 最后调用`cs_run(spider)`即可启动爬虫。  
 具体的API参数可在[这里](https://github.com/luohaha/CSpider)查看
 
